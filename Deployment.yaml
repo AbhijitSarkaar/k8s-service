@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-backend-deploy
+
+# deployment spec
+spec:
+
+  # no of pod replicas
+  replicas: 3
+
+  # pod selector
+  selector:
+    matchLabels:
+      service: k8s-service
+
+  # pod template
+  template:
+    metadata:
+      labels:
+        service: k8s-service
+    spec:
+      containers:
+        - name: k8s-service
+          image: abhijitsarkar869/k8sservice:v1
+          ports:
+            - containerPort: 8080
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            failureThreshold: 3
+
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 30
+
